@@ -6,8 +6,8 @@ import { connectDB } from "./lib/db.js";
 import userRouter from "./routes/userRoutes.js";
 import messageRouter from "./routes/messageRoutes.js";
 import { Server} from "socket.io";
-import { Socket } from "dgram";
-import { use } from "react";
+
+
 
 //Create express app and http server
 const app=express()
@@ -59,11 +59,15 @@ app.use("/api/messages",messageRouter)
 
 
 
-//Connect to MongoDB
-await connectDB()
-const PORT =process.env.PORT || 5000;
+// Connect to MongoDB (don't let DB connectivity block local development)
+const dbAvailable = await connectDB();
+const PORT = process.env.PORT || 5000;
 
-app.listen(PORT,()=>{
-    console.log("Server is running on PORT :"+PORT);
-})
+if (!dbAvailable) {
+    console.warn("Warning: Database unavailable. The server will start but some features will not work until MongoDB is reachable.");
+}
+
+app.listen(PORT, () => {
+    console.log("Server is running on PORT :" + PORT);
+});
 
